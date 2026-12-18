@@ -17,12 +17,18 @@ set(IMGUI_SRC
   ${IMGUI_DIR}/backends/imgui_impl_opengl3.cpp
 )
 
-add_library(esp SHARED esp.cpp entry.cpp ${IMGUI_SRC})
+add_library(esp SHARED
+  esp.cpp
+  entry.cpp
+  halas/halas_menu.cpp
+  ${IMGUI_SRC}
+)
 target_include_directories(esp PRIVATE
   ${DOBBY_INC}
   ${IMGUI_DIR}
   ${IMGUI_DIR}/backends
   ${CMAKE_SOURCE_DIR}
+  ${CMAKE_SOURCE_DIR}/halas
 )
 target_link_libraries(esp
   ${DOBBY_LIB}
