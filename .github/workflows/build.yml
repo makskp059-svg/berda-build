@@ -21,16 +21,24 @@ jobs:
 
       - name: Fetch Dobby
         run: |
-          git clone --depth 1 https://github.com/ivan-baranov/Dobby.git third_party/Dobby
-          mkdir -p third_party/Dobby/build
-          cmake -S third_party/Dobby -B third_party/Dobby/build \
+          git clone --depth 1 https://github.com/jmpews/Dobby.git third_party/Dobby
+          ls -la third_party/Dobby
+          mkdir -p third_party/Dobby/include
+          find third_party/Dobby -name "dobby.h" -exec cp {} third_party/Dobby/include/dobby.h \;
+          find third_party/Dobby -name "dobby.h" | head -n 5
+
+      - name: Build Dobby (arm64)
+        run: |
+          cd third_party/Dobby
+          mkdir -p build
+          cmake -S . -B build \
             -DCMAKE_TOOLCHAIN_FILE=$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake \
             -DANDROID_ABI=arm64-v8a \
             -DANDROID_PLATFORM=android-25 \
             -DCMAKE_BUILD_TYPE=Release
-          cmake --build third_party/Dobby/build -j8
-          find third_party/Dobby -name "libdobby.a" -exec mkdir -p third_party/Dobby/lib \; -exec cp {} third_party/Dobby/libdobby.a \;
-          find third_party/Dobby -name "dobby.h" -exec mkdir -p third_party/Dobby/include \; -exec cp {} third_party/Dobby/include/dobby.h \;
+          cmake --build build -j8
+          find build -name "libdobby.a" -exec cp {} ../Dobby/libdobby.a \;
+          ls -la ../Dobby/libdobby.a || echo "WARN: libdobby.a not found"
 
       - name: Build
         run: |
@@ -42,6 +50,9 @@ jobs:
 
       - name: Upload
         uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: libesp
-          path: build/libesp.so
+          path: |
+            build/libesp.so
+            third_party/Dobby/libdobby.a
